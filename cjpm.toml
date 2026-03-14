@@ -1,0 +1,35 @@
+[package]
+  cjc-version = "1.0.0"
+  version = "0.1.0"
+  name = "lisi"
+  output-type = "static"
+  src-dir = "src"
+  compile-option = "-Woff unused"
+  description = "Cangjie API 扩展库：TLS 等服务端常用能力封装，屏蔽 stdx 接口差异"
+  include = ["src", "README.md", "cjpm.toml"]
+
+[target.aarch64-apple-darwin]
+  [target.aarch64-apple-darwin.bin-dependencies]
+    path-option = ["${CANGJIE_STDX_PATH}/cj_stdx_darwin_aarch64_llvm/static/stdx"]
+
+[target.aarch64-linux-ohos]
+  compile-option = "-B \"${DEVECO_CANGJIE_HOME}/compiler/third_party/llvm/bin\" -B \"${DEVECO_CANGJIE_HOME}/musl/usr/lib/aarch64-linux-ohos\" -L \"${DEVECO_CANGJIE_HOME}/musl/usr/lib/aarch64-linux-ohos\" --sysroot \"${DEVECO_CANGJIE_HOME}/musl\""
+
+[target.aarch64-linux-ohos.bin-dependencies]
+  path-option = ["${CANGJIE_STDX_PATH}/linux_ohos_aarch64_cjnative/static/stdx"]
+
+[target.aarch64-linux-ohos-cjnative]
+  [target.aarch64-linux-ohos-cjnative.bin-dependencies]
+    path-option = ["${CANGJIE_STDX_PATH}/linux_ohos_aarch64_cjnative/static/stdx"]
+
+[target.x86_64-apple-darwin]
+  [target.x86_64-apple-darwin.bin-dependencies]
+    path-option = ["${CANGJIE_STDX_PATH}/cj_stdx_darwin_x86_64_llvm/static/stdx"]
+
+[target.x86_64-unknown-linux-gnu]
+  [target.x86_64-unknown-linux-gnu.bin-dependencies]
+    path-option = ["${CANGJIE_STDX_PATH}/linux_x86_64_llvm/static/stdx"]
+
+[target.aarch64-unknown-linux-gnu]
+  [target.aarch64-unknown-linux-gnu.bin-dependencies]
+    path-option = ["${CANGJIE_STDX_PATH}/linux_aarch64_llvm/static/stdx"]

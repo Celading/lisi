@@ -1,17 +1,14 @@
-target
 .DS_Store
-.cursorrules
 .git/
-.vscode/
 .idea/
+.vscode/
 .cache/
 
-# cangjie
 build/
-target/
 output/
-module-resolve.json
+target/
 module-lock.json
+module-resolve.json
 cjpm.lock
 cangjie-repo.toml
 .cjpm-history
@@ -19,15 +16,9 @@ cangjie-repo.toml
 *.gcda
 *.gcno
 
-# 环境与密钥（防止误提交）
 .env
 .env.*
 !.env.example
 
-# 其他
-# log
-# report
-# tmp
-
-# 自定义
-_helper
+_helper/
+_api2.stdx

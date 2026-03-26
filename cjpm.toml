@@ -1,12 +1,12 @@
 [package]
-  cjc-version = "1.0.0"
+  cjc-version = "1.1.0"
   version = "0.1.0"
   name = "lisi"
   output-type = "static"
   src-dir = "src"
   compile-option = "-Woff unused"
-  description = "Cangjie API 扩展库：TLS 等服务端常用能力封装，屏蔽 stdx 接口差异"
-  include = ["src", "README.md", "cjpm.toml"]
+  description = "Compatibility and utility layer for Cangjie service applications"
+  include = ["src", "README.md", "LICENSE", "cjpm.toml"]
 
 [target.aarch64-apple-darwin]
   [target.aarch64-apple-darwin.bin-dependencies]

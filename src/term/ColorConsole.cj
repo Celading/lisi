@@ -1,7 +1,5 @@
 package lisi.term
 
-import std.collection.ArrayList
-
 // -- Collect Class --
 public class ColorConsole{
     public static func black(text: String): String { "\u{1B}[30m${text}\u{1B}[0m" }

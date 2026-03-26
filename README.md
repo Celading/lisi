@@ -1,51 +1,75 @@
-# CangjieApi2
+# lisi
 
-仓颉 API 扩展库：封装服务端常用能力，屏蔽 stdx 接口差异与版本变动，便于业务项目（如 [Ignite](https://github.com/...)）统一依赖。
+`lisi` is a small Cangjie compatibility layer that sits between service apps/frameworks and `stdx`.
+It keeps frequently reused service-side helpers in one place so application code can stay stable across project layouts and platform targets.
 
-## 功能
+## Public Surface
 
-- **TLS 服务端配置**：从 PEM 字符串加载证书与私钥，得到可用于 HTTP/2 + HTTP/1.1 的 `TlsServerConfig`，内部使用 stdx 推荐的 `X509Certificate.decodeFromPem`、`GeneralPrivateKey.decodeFromPem`，避免业务层直接依赖 `stdx.crypto.x509` / `stdx.crypto.keys` 的具体类型。
+- `package lisi`
+  - `ServiceLogger`: lightweight compatibility logger for app-side calls
+  - `getNetworkInfo()`: stable network snapshot for service health/status endpoints
+  - `loadTlsServerConfigForHttp2()`: compatibility TLS precheck returning a lightweight `TlsProfile`
+- `package lisi.logger`
+  - structured logger, console handler, memory handler, level model
+- `package lisi.net`
+  - cross-platform network probing helpers
+- `package lisi.net.TlsTool`
+  - real `TlsServerConfig` materialization from PEM strings
+- `package lisi.term`
+  - terminal color/style helpers
 
-## 依赖
+## Compatibility Contract
 
-- 仓颉编译器 `cjc` 1.0.0+
-- 仓颉标准扩展库 `stdx`（通过 `CANGJIE_STDX_PATH` 指定路径）
+The root package intentionally stays lightweight for app-level compatibility.
 
-## 使用
+- Use `lisi.loadTlsServerConfigForHttp2(certPem, keyPem)` when you only need a build/runtime readiness profile.
+- Use `lisi.net.TlsTool.TlsTool.loadTlsServerConfigForHttp2(certPem, keyPem)` when you need an actual `TlsServerConfig` for server bootstrap.
 
-```cangjie
-import stdx.net.tls.TlsServerConfig   // 仅用于类型，不直接使用 x509/keys
-import lisi
+This split keeps older callers stable while still exposing the lower-level TLS helper for frameworks.
 
-let certPem = "-----BEGIN CERTIFICATE-----\n..."
-let keyPem  = "-----BEGIN PRIVATE KEY-----\n..."
+## Build
 
-let tlsConfig = lisi.loadTlsServerConfigForHttp2(certPem, keyPem)
-// 用于 stdx ServerBuilder：builder.tlsConfig(tlsConfig)
+Prerequisites:
+
+- `cjpm` available in `PATH`
+- `CANGJIE_STDX_PATH` exported
+- Optional for OpenHarmony targets: `DEVECO_CANGJIE_HOME`
+
+Build:
+
+```bash
+cjpm build
 ```
 
-## 作为依赖
-
-在业务项目 `cjpm.toml` 中：
+As a dependency in another project:
 
 ```toml
 [dependencies]
   [dependencies.lisi]
-    path = "../CangjieApi2"
+    path = "../lisi"
 ```
 
-并保留对 stdx 的 `bin-dependencies`（因 `TlsServerConfig` 等类型来自 stdx）。
+## Layout
 
-## 项目结构
-
+```text
+lisi/
+  cjpm.toml
+  README.md
+  LICENSE
+  src/
+    lib.cj
+    logger/
+    net/
+    term/
+  _helper/   # local-only archive, ignored by git
 ```
-CangjieApi2/
-├── cjpm.toml
-├── README.md
-└── src/
-    └── tls.cj    # TLS 服务端配置加载
-```
 
-## 许可证
+## Open Source Notes
 
-与上游 Ignite 一致（如 Apache-2.0）。
+- The repository root is kept minimal and buildable.
+- Local notes, historical snapshots, and editor-specific material live in `_helper/` and are ignored.
+- Product-specific experiments were intentionally left out of the public source set.
+
+## License
+
+Apache-2.0.

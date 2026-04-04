@@ -4,6 +4,7 @@ import lisi.logger.{ConsoleHandler, Level, Logger}
 import lisi.net.getNetworkInfo as nativeGetNetworkInfo
 import lisi.net.TlsTool.TlsTool as NativeTlsTool
 
+/// Stable root-level network snapshot exposed to service applications.
 public struct NetworkInfo {
     public let ips: Array<String>
     public let gateway: ?String
@@ -16,6 +17,7 @@ public struct NetworkInfo {
     }
 }
 
+/// Lightweight TLS readiness profile for callers that should not depend on stdx TLS types.
 public struct TlsProfile {
     public let enabled: Bool
     public let certLength: Int64
@@ -69,11 +71,16 @@ public class ServiceLogger {
     }
 }
 
+/// Best-effort compatibility wrapper over `lisi.net.getNetworkInfo()`.
+/// Empty arrays or `None` indicate the platform probe could not discover data.
 public func getNetworkInfo(): NetworkInfo {
     let info = nativeGetNetworkInfo()
     NetworkInfo(info.ips, info.gateway, info.dns)
 }
 
+/// Root compatibility helper that keeps the public return type stable as `TlsProfile`.
+/// When both PEM strings are non-empty it delegates validation/materialization to `lisi.net.TlsTool`.
+/// Lower-level TLS parsing failures are intentionally allowed to surface to the caller.
 public func loadTlsServerConfigForHttp2(certPem: String, keyPem: String): TlsProfile {
     let enabled = certPem.size > 0 && keyPem.size > 0
     if (enabled) {

@@ -6,7 +6,7 @@
   src-dir = "src"
   compile-option = "-Woff unused"
   description = "Compatibility and utility layer for Cangjie service applications"
-  include = ["src", "README.md", "LICENSE", "cjpm.toml"]
+  include = ["src", "manual/docs", "README.md", "README-EN.MD", "LICENSE", "cjpm.toml"]
 
 [target.aarch64-apple-darwin]
   [target.aarch64-apple-darwin.bin-dependencies]

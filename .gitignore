@@ -20,5 +20,4 @@ cangjie-repo.toml
 .env.*
 !.env.example
 
-_helper/
 _api2.stdx

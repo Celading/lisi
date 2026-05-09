@@ -19,6 +19,8 @@
   - 从 PEM 字符串生成真实 `TlsServerConfig` 的底层入口
 - `package lisi.runtime`
   - 通用服务治理骨架与 fatal-event 模型
+- `package lisi.transport`
+  - backend 选择、TLS attach 计划与 fallback 记录合同
 - `package lisi.term`
   - 终端颜色与样式辅助
 
@@ -88,6 +90,19 @@
 - `RestartPolicy`、`ServiceGuard`、`ServiceRuntimeFacade` 构成最小集成面。
 - `lisi.runtime` 在 v1 中不提供默认 supervisor、默认重启流程或业务恢复策略。
 
+## Transport 契约
+
+`lisi.transport` 用来承接 `backend selection`、`TLS/provider attach` 与 `fallback` 规则，不把这类复杂度抬进根包。
+
+- `BackendCapabilityRecord` 描述 backend 的能力、实验性与默认资格。
+- `BackendSelectionRequest` 表达场景、TLS/X509 要求、streaming/multipart 要求以及实验能力开关。
+- `BackendSelectionDecision` 返回候选顺序、最终选中结果、blocked candidates、fallback chain 与 observability tags。
+- `TlsAttachPlan` 表达 TLS 是否启用、providerId、verifyMode、x509Profile、handshake timeout 以及是否允许 fallback。
+- `FallbackDecisionRecord` 表达从哪个 backend 回退、触发原因、是否允许 retry、是否需要 request replay 以及最终结果。
+- 当前内置合同会把 `jinguissl` 表达为 `provider-candidate`，并明确 `server attach` 边界仍是 `PRECHECK_ONLY`。
+- `PROVIDER_UNAVAILABLE`、`CRYPTO_UNAVAILABLE`、`UNSUPPORTED` 默认建议回到当前稳定默认路径。
+- `TLS_VERIFY_ERROR`、`TLS_PRECHECK_ERROR`、`BAD_INPUT`、`COMPLIANCE_REJECTED` 不会被自动静默降级。
+
 ## 后续边界
 
 - `lisi` 后续可以继续通过子包扩展通用 runtime 或系统输出能力，但不应膨胀根包。
@@ -120,6 +135,7 @@ cjpm build
 - 中文主文档：`README.md`
 - 英文说明：`README-EN.MD`
 - 公开文档入口：`manual/docs/README.md`
+- transport 合同说明：`manual/docs/lisi-transport-contract.md`
 
 ## 目录
 
@@ -135,6 +151,8 @@ lisi/
       README-EN.MD
       lisi-interface-change-guide.md
       lisi-interface-change-guide-EN.MD
+      lisi-transport-contract.md
+      lisi-transport-contract-EN.MD
       lisi-runtime-example.md
       lisi-runtime-example-EN.MD
   src/
@@ -142,6 +160,7 @@ lisi/
     logger/
     net/
     runtime/
+    transport/
     term/
 ```
 

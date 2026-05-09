@@ -19,6 +19,8 @@ It keeps frequently reused service-side helpers in one place so application code
   - real `TlsServerConfig` materialization from PEM strings
 - `package lisi.runtime`
   - generic service runtime guard skeletons and fatal-event models
+- `package lisi.transport`
+  - backend-selection, TLS-attach, and fallback contract models
 - `package lisi.term`
   - terminal color/style helpers
 
@@ -48,6 +50,7 @@ cjpm build
 
 - Chinese primary documentation: [README.md](README.md)
 - Public docs entry: [manual/docs/README.md](manual/docs/README.md)
+- Transport contract doc: [manual/docs/lisi-transport-contract.md](manual/docs/lisi-transport-contract.md)
 
 ## License
 

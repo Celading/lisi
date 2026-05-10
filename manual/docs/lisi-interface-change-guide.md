@@ -16,6 +16,7 @@
 - 更丰富的主机、设备、磁盘与运行时能力放在子包中。
 - `lisi.net` 承接更强的系统输出能力。
 - `lisi.runtime` 承接通用治理骨架接口。
+- `lisi.transport` 承接 backend 选择、TLS attach 计划与 fallback 合同。
 
 ## 调用建议
 
@@ -45,6 +46,14 @@
 - `ServiceGuard`
 - `ServiceRuntimeFacade`
 
+需要稳定的 transport/backend 选择合同而不想直接理解 provider 细节时，使用 `lisi.transport`：
+
+- `BackendCapabilityRecord`
+- `BackendSelectionRequest`
+- `BackendSelectionDecision`
+- `TlsAttachPlan`
+- `FallbackDecisionRecord`
+
 ## 导入示例
 
 ```cj
@@ -53,12 +62,14 @@ import lisi.getNetworkInfo
 import lisi.loadTlsServerConfigForHttp2
 import lisi.net.{DefaultDiskProbe, MonitorDiskProbe, getDeviceInfoSnapshot, getHostInfoSnapshot}
 import lisi.runtime.{FatalEvent, GuardDecision, RestartPolicy, ServiceGuard, ServiceRuntimeFacade}
+import lisi.transport.{BackendSelectionDecision, BackendSelectionRequest, FallbackDecisionRecord, TlsAttachPlan}
 ```
 
 推荐边界：
 
 - 应用启动与稳定兼容入口继续放在 `package lisi`
 - 更丰富的系统探测能力放在 `package lisi.net`
+- transport/backend 选择与 fallback 合同放在 `package lisi.transport`
 - 不要要求根包重新导出 `lisi.net` 的 richer 能力
 
 ## `lisi.net` 契约
@@ -110,6 +121,17 @@ import lisi.runtime.{FatalEvent, GuardDecision, RestartPolicy, ServiceGuard, Ser
 - `ServiceGuard` 负责评估 fatal event。
 - `ServiceRuntimeFacade` 负责构建 fatal event 并向 guard 请求决策。
 - `lisi.runtime` 在 v1 中不提供强默认重启策略。
+
+## `lisi.transport` 契约
+
+- `BackendCapabilityRecord` 描述 backend 的能力、实验性与默认资格。
+- `BackendSelectionRequest` 描述调用场景、TLS/X509 要求、streaming/multipart 要求与实验后端开关。
+- `BackendSelectionDecision` 返回候选顺序、选中 backend、blocked candidates、fallback chain、riskLevel 与 observability tags。
+- `TlsAttachPlan` 表达 TLS/provider attach 计划。
+- `FallbackDecisionRecord` 表达结构化 fallback 结果，而不是只打一行日志。
+- 当前内置合同把 `jinguissl` 表达为 `provider-candidate`，并明确 `server attach` 边界仍是 `PRECHECK_ONLY`。
+- `PROVIDER_UNAVAILABLE`、`CRYPTO_UNAVAILABLE`、`UNSUPPORTED` 默认建议回到稳定默认路径。
+- `TLS_VERIFY_ERROR`、`TLS_PRECHECK_ERROR`、`BAD_INPUT`、`COMPLIANCE_REJECTED` 不自动降级。
 
 ## 隐私与暴露边界
 

@@ -16,6 +16,7 @@ Audience: service-side callers and framework integrators that consume `lisi`
 - Richer host, device, disk, and runtime capability lives in subpackages.
 - `lisi.net` is the main system-output layer.
 - `lisi.runtime` is the generic runtime-governance skeleton.
+- `lisi.transport` is the transport/backend selection and fallback-contract layer.
 
 ## Usage Guidance
 
@@ -45,6 +46,14 @@ Use `lisi.runtime` when you need generic governance interfaces without pushing b
 - `ServiceGuard`
 - `ServiceRuntimeFacade`
 
+Use `lisi.transport` when you need stable transport/backend decision models without consuming provider details directly:
+
+- `BackendCapabilityRecord`
+- `BackendSelectionRequest`
+- `BackendSelectionDecision`
+- `TlsAttachPlan`
+- `FallbackDecisionRecord`
+
 ## Import Example
 
 ```cj
@@ -53,12 +62,14 @@ import lisi.getNetworkInfo
 import lisi.loadTlsServerConfigForHttp2
 import lisi.net.{DefaultDiskProbe, MonitorDiskProbe, getDeviceInfoSnapshot, getHostInfoSnapshot}
 import lisi.runtime.{FatalEvent, GuardDecision, RestartPolicy, ServiceGuard, ServiceRuntimeFacade}
+import lisi.transport.{BackendSelectionDecision, BackendSelectionRequest, FallbackDecisionRecord, TlsAttachPlan}
 ```
 
 Recommended boundaries:
 
 - keep application bootstrap on `package lisi`
 - keep richer probing in `package lisi.net`
+- keep transport/backend selection and fallback contracts in `package lisi.transport`
 - do not re-export richer `lisi.net` capability from the root package
 
 ## `lisi.net` Contract
@@ -110,6 +121,17 @@ These fields matter because the output is a compatibility estimate rather than k
 - `ServiceGuard` evaluates fatal events.
 - `ServiceRuntimeFacade` builds fatal events and asks a guard for a decision.
 - `lisi.runtime` does not ship a strong default restart policy in v1.
+
+## `lisi.transport` Contract
+
+- `BackendCapabilityRecord` describes backend capability, experimental status, and default eligibility.
+- `BackendSelectionRequest` describes scene, TLS/X509 requirements, streaming or multipart requirements, and experimental opt-in.
+- `BackendSelectionDecision` returns candidate order, selected backend, blocked candidates, fallback chain, risk level, and observability tags.
+- `TlsAttachPlan` describes the TLS/provider attach plan.
+- `FallbackDecisionRecord` provides structured fallback output instead of a single log line.
+- The current built-in contract keeps `jinguissl` as a `provider-candidate` and keeps the server attach boundary at `PRECHECK_ONLY`.
+- `PROVIDER_UNAVAILABLE`, `CRYPTO_UNAVAILABLE`, and `UNSUPPORTED` recommend a fallback to the stable default path.
+- `TLS_VERIFY_ERROR`, `TLS_PRECHECK_ERROR`, `BAD_INPUT`, and `COMPLIANCE_REJECTED` do not auto-downgrade.
 
 ## Privacy and Exposure Boundary
 

@@ -8,13 +8,15 @@ Chinese documents are the primary source. English content is provided in separat
 
 1. `../../README.md`
 2. `lisi-interface-change-guide.md`
-3. `lisi-runtime-example.md`
+3. `lisi-transport-contract.md`
+4. `lisi-runtime-example.md`
 
 For English readers:
 
 - `../../README-EN.MD`
 - `README-EN.MD`
 - `lisi-interface-change-guide-EN.MD`
+- `lisi-transport-contract-EN.MD`
 - `lisi-runtime-example-EN.MD`
 
 ## Public Documentation Layers
@@ -26,6 +28,7 @@ For English readers:
 ### Interface and integration guidance
 
 - `lisi-interface-change-guide.md`
+- `lisi-transport-contract.md`
 - `lisi-runtime-example.md`
 
 ## Review Rules

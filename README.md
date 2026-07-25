@@ -19,6 +19,9 @@
   - 从 PEM 字符串生成真实 `TlsServerConfig` 的底层入口
 - `package lisi.runtime`
   - 通用服务治理骨架与 fatal-event 模型
+- `package lisi.io`
+  - provider registry、稳定默认、stream progress、bounded buffering、
+    backpressure、lifecycle 与错误映射合同
 - `package lisi.transport`
   - backend 选择、TLS attach 计划与 fallback 记录合同
 - `package lisi.term`
@@ -103,6 +106,25 @@
 - `PROVIDER_UNAVAILABLE`、`CRYPTO_UNAVAILABLE`、`UNSUPPORTED` 默认建议回到当前稳定默认路径。
 - `TLS_VERIFY_ERROR`、`TLS_PRECHECK_ERROR`、`BAD_INPUT`、`COMPLIANCE_REJECTED` 不会被自动静默降级。
 
+## IO Provider 契约
+
+`lisi.io` 是独立于 HTTP 语义和具体系统 API 的 IO provider 合同层。
+
+- contract version 为 `1`；
+- `std-fs-blocking` 是唯一稳定默认 provider；
+- `native-platform-experimental` 必须显式 opt-in，并始终返回
+  `EXPERIMENTAL_NOT_PRODUCTION_VERIFIED`；
+- `IoReadResult` / `IoWriteResult` 区分 partial progress、`NO_PROGRESS` 与
+  `EOF`，零字节不能静默冒充成功；
+- `IoBufferPolicy` 固定 max/high/low 水位与 producer pause/resume 语义；
+- cancellation 优先于 timeout，backend 错误会映射为稳定的
+  `IoFailureKind`；
+- `IoCloseGuard` 让首次 close 与 double-close 可观察且幂等；
+- provider 未声明的操作必须返回 `UNSUPPORTED_OPERATION`，不能隐式降级。
+
+该合同只冻结 provider 与 stream 语义，不表示 native backend 已实现、
+已验证或可替换稳定默认路径。
+
 ## 后续边界
 
 - `lisi` 后续可以继续通过子包扩展通用 runtime 或系统输出能力，但不应膨胀根包。
@@ -136,6 +158,7 @@ cjpm build
 - 英文说明：`README-EN.MD`
 - 公开文档入口：`manual/docs/README.md`
 - transport 合同说明：`manual/docs/lisi-transport-contract.md`
+- IO provider 合同说明：`manual/docs/lisi-io-provider-contract.md`
 
 ## 目录
 
@@ -160,6 +183,7 @@ lisi/
     logger/
     net/
     runtime/
+    io/
     transport/
     term/
 ```

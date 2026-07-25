@@ -19,6 +19,9 @@ It keeps frequently reused service-side helpers in one place so application code
   - real `TlsServerConfig` materialization from PEM strings
 - `package lisi.runtime`
   - generic service runtime guard skeletons and fatal-event models
+- `package lisi.io`
+  - provider registry, stable default, stream progress, bounded buffering,
+    backpressure, lifecycle, and error-mapping contracts
 - `package lisi.transport`
   - backend-selection, TLS-attach, and fallback contract models
 - `package lisi.term`
@@ -31,6 +34,24 @@ The root package intentionally stays lightweight for app-level compatibility.
 - The root package only exposes `ServiceLogger`, `NetworkInfo`, `getNetworkInfo()`, `TlsProfile`, and `loadTlsServerConfigForHttp2()`.
 - Use `lisi.loadTlsServerConfigForHttp2(certPem, keyPem)` when you only need a build/runtime readiness profile.
 - Use `lisi.net.TlsTool.TlsTool.loadTlsServerConfigForHttp2(certPem, keyPem)` when you need an actual `TlsServerConfig` for server bootstrap.
+
+## IO Provider Contract
+
+`lisi.io` keeps provider and stream behavior independent from HTTP semantics
+and concrete platform APIs.
+
+- contract version is `1`;
+- `std-fs-blocking` is the only stable default provider;
+- `native-platform-experimental` requires explicit opt-in and remains
+  `EXPERIMENTAL_NOT_PRODUCTION_VERIFIED`;
+- read/write results distinguish partial progress, `NO_PROGRESS`, and `EOF`;
+- buffer max/high/low watermarks define producer pause/resume behavior;
+- cancellation precedes timeout and backend failures map to stable kinds;
+- close ownership is explicit and double-close is observable and idempotent;
+- undeclared operations return `UNSUPPORTED_OPERATION`.
+
+This freezes a contract only. It does not claim that a native backend is
+implemented, verified, or eligible to replace the stable default.
 
 ## Build
 
@@ -51,6 +72,7 @@ cjpm build
 - Chinese primary documentation: [README.md](README.md)
 - Public docs entry: [manual/docs/README.md](manual/docs/README.md)
 - Transport contract doc: [manual/docs/lisi-transport-contract.md](manual/docs/lisi-transport-contract.md)
+- IO provider contract doc: [manual/docs/lisi-io-provider-contract-EN.MD](manual/docs/lisi-io-provider-contract-EN.MD)
 
 ## License
 

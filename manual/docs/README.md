@@ -9,7 +9,8 @@
 1. `../../README.md`
 2. `lisi-interface-change-guide.md`
 3. `lisi-transport-contract.md`
-4. `lisi-runtime-example.md`
+4. `lisi-io-provider-contract.md`
+5. `lisi-runtime-example.md`
 
 如果需要英文版，可查看：
 
@@ -17,6 +18,7 @@
 - `README-EN.MD`
 - `lisi-interface-change-guide-EN.MD`
 - `lisi-transport-contract-EN.MD`
+- `lisi-io-provider-contract-EN.MD`
 - `lisi-runtime-example-EN.MD`
 
 ## 当前公开文档分层
@@ -29,6 +31,7 @@
 
 - `lisi-interface-change-guide.md`
 - `lisi-transport-contract.md`
+- `lisi-io-provider-contract.md`
 - `lisi-runtime-example.md`
 
 ## 审阅规则
